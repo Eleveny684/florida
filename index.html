@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CleanFlorida — Residence Care, Calibrated to Florida Light</title>
+<meta name="description" content="A quiet standard of home care for Florida's finest residences — coastal estates, vacation rentals, and waterfront homes." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.25/dist/lenis.css">
+
+<style>
+/* ============================================================
+   TOKENS
+=============================================================== */
+:root{
+  --sand:#EDE4D3;
+  --sand-deep:#E2D2B4;
+  --cream:#FBF7EE;
+  --ink:#221E19;
+  --ink-soft:#5B5347;
+  --ink-faint:#8B8272;
+  --terracotta:#C1613A;
+  --terracotta-deep:#98461F;
+  --terracotta-soft:#E9C4AE;
+  --line:rgba(34,30,25,0.14);
+  --line-strong:rgba(34,30,25,0.28);
+  --shadow:0 30px 80px -30px rgba(34,30,25,0.35);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-soft:cubic-bezier(.25,.46,.45,.94);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--sand);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-weight:400;
+  overflow-x:hidden;
+  cursor:none;
+}
+@media (pointer:coarse){ body{ cursor:auto; } }
+
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:none;}
+@media (pointer:coarse){ button{cursor:pointer;} }
+ul{list-style:none;margin:0;padding:0;}
+h1,h2,h3,h4,p{margin:0;}
+section{position:relative;}
+
+::selection{background:var(--terracotta);color:var(--cream);}
+
+.serif{font-family:'Fraunces',serif;}
+.eyebrow{
+  font-family:'Inter',sans-serif;
+  font-size:12px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--terracotta-deep);
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.eyebrow::before{
+  content:'';
+  width:26px;height:1px;
+  background:var(--terracotta);
+  display:inline-block;
+}
+
+.wrap{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 clamp(24px,5vw,72px);
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+=============================================================== */
+#cursor-ring, #cursor-dot{
+  position:fixed;
+  top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+#cursor-dot{
+  width:6px;height:6px;
+  background:var(--ink);
+  transition:opacity .2s var(--ease-out), background .3s var(--ease-out);
+}
+#cursor-ring{
+  width:40px;height:40px;
+  border:1px solid var(--line-strong);
+  background:transparent;
+  transition:width .35s var(--ease-out), height .35s var(--ease-out),
+             border-color .35s var(--ease-out), background .35s var(--ease-out),
+             opacity .25s var(--ease-out);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Inter',sans-serif;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--cream);
+}
+#cursor-ring span{opacity:0;transition:opacity .25s var(--ease-out);white-space:nowrap;}
+#cursor-ring.view{width:96px;height:96px;background:var(--ink);border-color:var(--ink);}
+#cursor-ring.view span{opacity:1;}
+#cursor-ring.drag{width:88px;height:88px;background:var(--terracotta);border-color:var(--terracotta);}
+#cursor-ring.drag span{opacity:1;}
+#cursor-ring.link{width:64px;height:64px;background:transparent;border-color:var(--terracotta);}
+#cursor-ring.hidden, #cursor-dot.hidden{opacity:0;}
+@media (pointer:coarse){
+  #cursor-ring, #cursor-dot{opacity:0;}
+  #cursor-ring.touch-active, #cursor-dot.touch-active{opacity:1;}
+  #cursor-ring{width:52px;height:52px;}
+  #cursor-dot{width:8px;height:8px;}
+}
+
+/* ============================================================
+   PRELOADER
+=============================================================== */
+#preloader{
+  position:fixed;inset:0;
+  background:var(--ink);
+  z-index:10000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:28px;
+}
+#preloader .pl-mark{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(32px,6vw,56px);
+  color:var(--sand);
+  letter-spacing:.01em;
+  opacity:0;
+}
+#preloader svg{width:min(280px,60vw);height:auto;overflow:visible;}
+#preloader path{
+  fill:none;
+  stroke:var(--terracotta);
+  stroke-width:1.4;
+  stroke-dasharray:600;
+  stroke-dashoffset:600;
+}
+#preloader .pl-count{
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  letter-spacing:.2em;
+  color:var(--ink-faint);
+  display:flex;
+  gap:8px;
+}
+#preloader .pl-wipe{
+  position:absolute;inset:0;
+  background:var(--sand);
+  transform:translateY(100%);
+}
+
+/* ============================================================
+   SCROLL PROGRESS / DOT NAV
+=============================================================== */
+#progress-rail{
+  position:fixed;
+  right:28px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:500;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+#progress-rail .dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--line-strong);
+  transition:all .4s var(--ease-out);
+  position:relative;
+}
+#progress-rail .dot::after{
+  content:attr(data-label);
+  position:absolute;
+  right:16px;top:50%;
+  transform:translateY(-50%);
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  opacity:0;
+  white-space:nowrap;
+  transition:opacity .3s var(--ease-out);
+}
+#progress-rail .dot:hover::after{opacity:1;}
+#progress-rail .dot.active{
+  background:var(--terracotta);
+  width:9px;height:9px;
+}
+@media (max-width:900px){ #progress-rail{display:none;} }
+
+/* ============================================================
+   NAVBAR
+=============================================================== */
+header#site-nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:900;
+  padding:22px clamp(20px,4vw,56px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  transition:background .5s var(--ease-out), padding .5s var(--ease-out), box-shadow .5s var(--ease-out);
+}
+header#site-nav.scrolled{
+  background:rgba(237,228,211,.72);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  padding:14px clamp(20px,4vw,56px);
+  box-shadow:0 1px 0 var(--line);
+}
+.nav-logo{
+  font-family:'Fraunces',serif;
+  font-size:20px;
+  font-weight:500;
+  letter-spacing:.01em;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.nav-logo em{font-style:italic;color:var(--terracotta);}
+.nav-right{display:flex;align-items:center;gap:28px;}
+.nav-cta{
+  font-size:13px;
+  letter-spacing:.05em;
+  padding:11px 22px;
+  border:1px solid var(--ink);
+  border-radius:100px;
+  display:inline-block;
+}
+@media (max-width:640px){ .nav-cta{display:none;} }
+
+#menu-btn{
+  width:52px;height:52px;
+  border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:transparent;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+#menu-btn .bar{
+  position:absolute;
+  width:18px;height:1px;
+  background:var(--ink);
+  transition:transform .4s var(--ease-out), opacity .3s var(--ease-out), top .4s var(--ease-out);
+}
+#menu-btn .bar:nth-child(1){top:22px;}
+#menu-btn .bar:nth-child(2){top:29px;}
+body.menu-open #menu-btn .bar:nth-child(1){transform:rotate(45deg);top:25.5px;}
+body.menu-open #menu-btn .bar:nth-child(2){transform:rotate(-45deg);top:25.5px;}
+
+#overlay-menu{
+  position:fixed;inset:0;
+  background:var(--ink);
+  z-index:800;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:96px clamp(24px,6vw,90px) 28px;
+  clip-path:circle(2% at calc(100% - 48px) 48px);
+  transition:clip-path .8s var(--ease-out);
+  pointer-events:none;
+  visibility:hidden;
+}
+body.menu-open #overlay-menu{
+  clip-path:circle(150% at calc(100% - 48px) 48px);
+  pointer-events:auto;
+  visibility:visible;
+}
+#overlay-menu nav{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:0;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+#overlay-menu a{
+  font-family:'Fraunces',serif;
+  font-size:clamp(24px,5.4vh,84px);
+  font-weight:400;
+  color:var(--sand);
+  padding:clamp(4px,1vh,10px) 0;
+  border-bottom:1px solid rgba(251,247,238,.12);
+  display:flex;
+  align-items:baseline;
+  gap:18px;
+  opacity:0;
+  transform:translateY(30px);
+  overflow:hidden;
+  flex-shrink:0;
+}
+#overlay-menu a small{font-family:'Inter',sans-serif;font-size:13px;color:var(--terracotta);letter-spacing:.1em;flex-shrink:0;}
+body.menu-open #overlay-menu a{
+  animation:menuIn .8s var(--ease-out) forwards;
+}
+body.menu-open #overlay-menu a:nth-child(1){animation-delay:.15s;}
+body.menu-open #overlay-menu a:nth-child(2){animation-delay:.22s;}
+body.menu-open #overlay-menu a:nth-child(3){animation-delay:.29s;}
+body.menu-open #overlay-menu a:nth-child(4){animation-delay:.36s;}
+body.menu-open #overlay-menu a:nth-child(5){animation-delay:.43s;}
+@keyframes menuIn{to{opacity:1;transform:translateY(0);}}
+.overlay-foot{
+  position:relative;
+  flex-shrink:0;
+  margin-top:18px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  color:rgba(251,247,238,.5);
+  font-size:13px;
+  opacity:0;
+}
+body.menu-open .overlay-foot{opacity:1;transition:opacity .6s var(--ease-out) .5s;}
+@media (max-height:640px){
+  #overlay-menu{padding-top:80px;}
+  #overlay-menu a{font-size:clamp(22px,4.6vh,84px);}
+}
+
+/* ============================================================
+   BUTTONS / MICRO-INTERACTIONS
+=============================================================== */
+.btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:16px 30px;
+  border-radius:100px;
+  font-size:14px;
+  letter-spacing:.03em;
+  font-weight:500;
+  overflow:hidden;
+  isolation:isolate;
+}
+.btn-primary{background:var(--ink);color:var(--cream);}
+.btn-primary::before{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--terracotta);
+  transform:translateY(101%);
+  transition:transform .5s var(--ease-out);
+  z-index:-1;
+}
+.btn-primary:hover::before{transform:translateY(0);}
+.btn-ghost{border:1px solid var(--line-strong);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--ink);}
+.magnetic{will-change:transform;}
+
+.ripple-wrap{position:relative;overflow:hidden;}
+.ripple{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(251,247,238,.5);
+  transform:scale(0);
+  animation:rippleAnim .7s var(--ease-out);
+  pointer-events:none;
+}
+@keyframes rippleAnim{to{transform:scale(3);opacity:0;}}
+
+.underline-link{
+  position:relative;
+  padding-bottom:3px;
+}
+.underline-link::after{
+  content:'';
+  position:absolute;left:0;bottom:0;
+  width:100%;height:1px;
+  background:currentColor;
+  transform:scaleX(.18);
+  transform-origin:left;
+  transition:transform .45s var(--ease-out);
+}
+.underline-link:hover::after{transform:scaleX(1);}
+
+/* ============================================================
+   HERO
+=============================================================== */
+#hero{
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  padding-top:110px;
+  overflow:hidden;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:clamp(20px,4vw,60px);
+  align-items:center;
+  width:100%;
+}
+.hero-copy .eyebrow{margin-bottom:26px;}
+.hero-title{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(46px,6.4vw,98px);
+  line-height:1.0;
+  letter-spacing:-.01em;
+}
+.hero-title .word{display:inline-block;overflow:hidden;vertical-align:top;}
+.hero-title .word span{display:inline-block;transform:translateY(115%);}
+.hero-title em{font-style:italic;color:var(--terracotta);}
+.hero-sub{
+  margin-top:34px;
+  max-width:440px;
+  font-size:17px;
+  line-height:1.65;
+  color:var(--ink-soft);
+}
+.hero-actions{
+  margin-top:44px;
+  display:flex;
+  align-items:center;
+  gap:26px;
+  flex-wrap:wrap;
+}
+.hero-stats{
+  display:flex;
+  gap:40px;
+  margin-top:64px;
+  padding-top:28px;
+  border-top:1px solid var(--line);
+  max-width:480px;
+}
+.hero-stats div b{
+  display:block;
+  font-family:'Fraunces',serif;
+  font-size:30px;
+  font-weight:500;
+}
+.hero-stats div span{font-size:12px;color:var(--ink-soft);letter-spacing:.03em;}
+
+.hero-visual{position:relative;height:clamp(420px,58vh,640px);}
+.hero-img-main{
+  position:absolute;
+  inset:0;
+  border-radius:6px 40px 6px 40px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.hero-img-main img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);}
+.hero-img-float{
+  position:absolute;
+  bottom:-56px;left:-60px;
+  width:44%;
+  aspect-ratio:4/5;
+  border-radius:4px 30px 4px 30px;
+  overflow:hidden;
+  border:6px solid var(--sand);
+  box-shadow:var(--shadow);
+  z-index:2;
+}
+.hero-img-float img{width:100%;height:100%;object-fit:cover;}
+.hero-orbit{
+  position:absolute;
+  top:-40px;right:-30px;
+  width:120px;height:120px;
+  z-index:3;
+}
+.hero-orbit svg{width:100%;height:100%;animation:spin 22s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hero-orbit .core{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:44px;height:44px;
+  border-radius:50%;
+  background:var(--terracotta);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.hero-orbit .core svg{animation:none;width:16px;height:16px;}
+
+.scroll-cue{
+  position:absolute;
+  bottom:40px;left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  z-index:5;
+}
+.scroll-cue span{
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  writing-mode:vertical-rl;
+}
+.scroll-cue .line{
+  width:1px;height:52px;
+  background:var(--line-strong);
+  position:relative;
+  overflow:hidden;
+}
+.scroll-cue .line::after{
+  content:'';
+  position:absolute;
+  top:-100%;left:0;
+  width:100%;height:100%;
+  background:var(--terracotta);
+  animation:cueDrop 2s ease-in-out infinite;
+}
+@keyframes cueDrop{0%{top:-100%;}60%{top:100%;}100%{top:100%;}}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-visual{margin-top:60px;height:380px;}
+  .hero-img-float{width:52%;left:-16px;bottom:-40px;}
+  .hero-orbit{display:none;}
+  .hero-stats{gap:26px;}
+}
+
+/* ============================================================
+   MARQUEE
+=============================================================== */
+.marquee-strip{
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:22px 0;
+  overflow:hidden;
+  background:var(--sand-deep);
+}
+.marquee-track{
+  display:flex;
+  width:max-content;
+  animation:marquee 32s linear infinite;
+}
+.marquee-strip:hover .marquee-track{animation-play-state:paused;}
+.marquee-track span{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-size:clamp(20px,2.6vw,32px);
+  color:var(--ink);
+  padding:0 34px;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:34px;
+}
+.marquee-track span::after{
+  content:'✦';
+  font-style:normal;
+  font-size:14px;
+  color:var(--terracotta);
+}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ============================================================
+   SECTION HEADERS (shared)
+=============================================================== */
+.section-pad{padding:clamp(90px,12vw,160px) 0;}
+.section-head{
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:40px;
+  align-items:end;
+  margin-bottom:clamp(50px,7vw,90px);
+}
+.section-title{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(34px,4.6vw,64px);
+  line-height:1.06;
+  letter-spacing:-.01em;
+}
+.section-title em{font-style:italic;color:var(--terracotta);}
+.section-note{font-size:15px;line-height:1.65;color:var(--ink-soft);max-width:380px;}
+@media (max-width:800px){.section-head{grid-template-columns:1fr;}}
+
+.split-word{display:inline-block;overflow:hidden;}
+.split-word span{display:inline-block;transform:translateY(105%);opacity:0;}
+
+/* ============================================================
+   SERVICES — hover swap index
+=============================================================== */
+#services{background:var(--ink);color:var(--sand);}
+#services .eyebrow{color:var(--terracotta-soft);}
+#services .eyebrow::before{background:var(--terracotta-soft);}
+#services .section-note{color:rgba(251,247,238,.6);}
+.services-layout{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:60px;
+  align-items:flex-start;
+}
+.service-row{
+  border-top:1px solid rgba(251,247,238,.16);
+  padding:28px 4px;
+  display:grid;
+  grid-template-columns:50px 1fr auto;
+  align-items:center;
+  gap:22px;
+  cursor:none;
+  transition:padding .4s var(--ease-out);
+}
+.service-row:last-child{border-bottom:1px solid rgba(251,247,238,.16);}
+.service-row .idx{font-size:13px;color:var(--terracotta-soft);font-family:'Inter',sans-serif;}
+.service-row h3{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(24px,3.2vw,40px);
+  transition:transform .45s var(--ease-out), color .45s var(--ease-out);
+}
+.service-row .arrow{
+  width:44px;height:44px;
+  border-radius:50%;
+  border:1px solid rgba(251,247,238,.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transform:rotate(-45deg) scale(.9);
+  opacity:0;
+  transition:all .4s var(--ease-out);
+}
+.service-row:hover{padding-left:14px;}
+.service-row:hover h3{transform:translateX(10px);color:var(--terracotta-soft);}
+.service-row:hover .arrow{opacity:1;transform:rotate(0) scale(1);border-color:var(--terracotta-soft);}
+.service-row p.desc{
+  grid-column:2/3;
+  max-height:0;
+  overflow:hidden;
+  font-size:14px;
+  color:rgba(251,247,238,.55);
+  transition:max-height .45s var(--ease-out), margin .45s var(--ease-out);
+}
+.service-row:hover p.desc{max-height:60px;margin-top:8px;}
+.service-row.open h3{transform:translateX(6px);color:var(--terracotta-soft);}
+.service-row.open p.desc{max-height:60px;margin-top:8px;}
+
+.services-preview{
+  position:sticky;
+  top:120px;
+  height:480px;
+  border-radius:4px 36px 4px 36px;
+  overflow:hidden;
+  background:#1a1611;
+}
+.services-preview img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:0;
+  transform:scale(1.08);
+  transition:opacity .7s var(--ease-out), transform .9s var(--ease-out);
+}
+.services-preview img.active{opacity:1;transform:scale(1);}
+@media (max-width:900px){
+  .services-layout{grid-template-columns:1fr;}
+  .services-preview{display:none;}
+  .service-row{grid-template-columns:36px 1fr;}
+  .service-row .arrow{display:none;}
+}
+
+/* ============================================================
+   WHY US — alternating reveal
+=============================================================== */
+.why-block{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(30px,6vw,90px);
+  align-items:center;
+  padding:60px 0;
+  border-bottom:1px solid var(--line);
+}
+.why-block:last-child{border-bottom:none;}
+.why-block:nth-child(even) .why-media{order:2;}
+.why-media{
+  position:relative;
+  aspect-ratio:5/4;
+  border-radius:4px 34px 4px 34px;
+  overflow:hidden;
+}
+.reveal-mask{
+  position:absolute;inset:0;
+  clip-path:inset(0 0 100% 0);
+  transition:clip-path 1.1s var(--ease-out);
+}
+.reveal-mask.revealed{clip-path:inset(0 0 0% 0);}
+.why-media img{
+  width:100%;height:100%;object-fit:cover;
+  transform:scale(1.18);
+  transition:transform 1.3s var(--ease-out);
+}
+.why-media.revealed img{transform:scale(1);}
+.why-num{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-size:15px;
+  color:var(--terracotta);
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.why-icon{
+  width:38px;height:38px;
+  animation:floaty 4.5s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.why-title{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(26px,3.2vw,42px);
+  line-height:1.12;
+  margin-bottom:18px;
+}
+.why-title em{font-style:italic;color:var(--terracotta);}
+.why-text{font-size:15.5px;line-height:1.7;color:var(--ink-soft);max-width:440px;}
+@media (max-width:800px){
+  .why-block, .why-block:nth-child(even){grid-template-columns:1fr;}
+  .why-block:nth-child(even) .why-media{order:0;}
+}
+
+/* ============================================================
+   PROCESS — pinned scroll-jack
+=============================================================== */
+#process{background:var(--cream);}
+.process-pin{
+  height:420vh;
+  position:relative;
+}
+.process-stage{
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.process-head{padding:0 clamp(24px,5vw,72px);margin-bottom:8px;}
+.process-track{
+  display:flex;
+  width:400%;
+  will-change:transform;
+}
+.process-step{
+  width:25%;
+  padding:0 clamp(24px,5vw,72px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:26px;
+}
+.process-step .pnum{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-size:clamp(70px,10vw,150px);
+  line-height:1;
+  color:var(--sand-deep);
+  -webkit-text-stroke:1.5px var(--terracotta);
+  color:transparent;
+}
+.process-step h3{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(28px,3.6vw,48px);
+  max-width:560px;
+}
+.process-step p{font-size:15.5px;line-height:1.7;color:var(--ink-soft);max-width:460px;}
+.process-progress{
+  position:absolute;
+  bottom:48px;left:clamp(24px,5vw,72px);right:clamp(24px,5vw,72px);
+  height:1px;background:var(--line-strong);
+}
+.process-progress-bar{
+  height:100%;background:var(--terracotta);width:0%;
+}
+@media (max-width:900px){
+  .process-pin{height:auto;}
+  .process-stage{position:relative;height:auto;overflow:visible;padding:64px 0 20px;}
+  .process-track{flex-direction:column;width:100%;}
+  .process-step{
+    width:100%;
+    padding:26px clamp(20px,6vw,40px);
+    gap:14px;
+    border-top:1px solid var(--line);
+  }
+  .process-step:last-child{border-bottom:1px solid var(--line);}
+  .process-step .pnum{font-size:clamp(46px,15vw,90px);}
+  .process-progress, .process-tags{display:none;}
+}
+.process-tags{
+  position:absolute;
+  bottom:70px;right:clamp(24px,5vw,72px);
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+}
+
+/* ============================================================
+   TESTIMONIALS
+=============================================================== */
+#testimonials{background:var(--sand-deep);}
+.t-wrap{
+  max-width:840px;
+  margin:0 auto;
+  text-align:center;
+  position:relative;
+}
+.t-quote-mark{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-size:120px;
+  color:var(--terracotta-soft);
+  line-height:.5;
+  margin-bottom:10px;
+}
+.t-slide{
+  display:none;
+  animation:tFade .7s var(--ease-out);
+}
+.t-slide.active{display:block;}
+@keyframes tFade{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.t-slide p{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(22px,3vw,34px);
+  line-height:1.45;
+}
+.t-slide .t-name{margin-top:30px;font-size:14px;font-weight:600;letter-spacing:.02em;}
+.t-slide .t-loc{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+.t-stars{display:flex;justify-content:center;gap:5px;margin-top:20px;}
+.t-stars svg{width:16px;height:16px;fill:none;stroke:var(--terracotta);}
+.t-slide.active .t-stars svg{animation:starFill .5s var(--ease-out) forwards;animation-delay:calc(var(--i) * .1s);}
+@keyframes starFill{to{fill:var(--terracotta);}}
+.t-nav{display:flex;justify-content:center;gap:14px;margin-top:44px;}
+.t-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--line-strong);
+  transition:all .4s var(--ease-out);
+}
+.t-dot.active{background:var(--terracotta);width:22px;border-radius:5px;}
+
+/* ============================================================
+   PRICING
+=============================================================== */
+.pricing-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;
+}
+.price-card{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:6px 36px 6px 36px;
+  padding:42px 34px;
+  background:var(--cream);
+  transition:transform .5s var(--ease-out), box-shadow .5s var(--ease-out), border-color .5s var(--ease-out);
+  overflow:hidden;
+}
+.price-card::before{
+  content:'';
+  position:absolute;
+  inset:-2px;
+  background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%), rgba(193,97,58,.18), transparent 60%);
+  opacity:0;
+  transition:opacity .4s;
+  pointer-events:none;
+}
+.price-card:hover::before{opacity:1;}
+.price-card:hover{transform:translateY(-8px);box-shadow:var(--shadow);}
+.price-card.featured{
+  background:var(--ink);
+  color:var(--sand);
+  transform:scale(1.02);
+}
+.price-card.featured .price-note, .price-card.featured .price-desc{color:rgba(251,247,238,.6);}
+.price-card.featured:hover{transform:scale(1.02) translateY(-8px);}
+.price-tag{
+  position:absolute;top:24px;right:24px;
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--terracotta);color:var(--cream);
+  padding:6px 12px;border-radius:100px;
+}
+.price-name{font-family:'Fraunces',serif;font-style:italic;font-size:22px;margin-bottom:6px;}
+.price-desc{font-size:13.5px;color:var(--ink-soft);margin-bottom:26px;}
+.price-amount{
+  font-family:'Fraunces',serif;
+  font-size:clamp(38px,4vw,52px);
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.price-amount span{font-size:13px;font-family:'Inter',sans-serif;color:var(--ink-soft);}
+.price-card.featured .price-amount span{color:rgba(251,247,238,.6);}
+.price-list{margin:30px 0 34px;display:flex;flex-direction:column;gap:13px;}
+.price-list li{
+  font-size:14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--ink-soft);
+}
+.price-card.featured .price-list li{color:rgba(251,247,238,.75);}
+.price-list li svg{width:14px;height:14px;stroke:var(--terracotta);flex-shrink:0;}
+.price-btn{
+  width:100%;
+  text-align:center;
+  padding:15px;
+  border-radius:100px;
+  border:1px solid var(--line-strong);
+  font-size:14px;
+  display:block;
+}
+.price-card.featured .price-btn{background:var(--terracotta);border-color:var(--terracotta);color:var(--cream);}
+@media (max-width:900px){.pricing-grid{grid-template-columns:1fr;}.price-card.featured{transform:none;}}
+
+/* ============================================================
+   CLOSING CTA + FORM
+=============================================================== */
+#closing{
+  background:var(--ink);
+  color:var(--sand);
+  position:relative;
+  overflow:hidden;
+}
+.closing-head{
+  text-align:center;
+  max-width:760px;
+  margin:0 auto 70px;
+}
+.closing-title{
+  font-family:'Fraunces',serif;
+  font-weight:400;
+  font-size:clamp(36px,6vw,74px);
+  line-height:1.05;
+}
+.closing-title em{font-style:italic;color:var(--terracotta-soft);}
+.closing-sub{margin-top:22px;font-size:16px;color:rgba(251,247,238,.6);}
+
+.form-card{
+  max-width:760px;
+  margin:0 auto;
+  background:rgba(251,247,238,.04);
+  border:1px solid rgba(251,247,238,.14);
+  border-radius:8px 44px 8px 44px;
+  padding:clamp(28px,4vw,56px);
+  backdrop-filter:blur(6px);
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 24px;}
+.field{position:relative;grid-column:span 1;}
+.field.full{grid-column:span 2;}
+.field input, .field select, .field textarea{
+  width:100%;
+  background:transparent;
+  border:none;
+  border-bottom:1px solid rgba(251,247,238,.28);
+  color:var(--sand);
+  font-family:'Inter',sans-serif;
+  font-size:15px;
+  padding:14px 2px 10px;
+  outline:none;
+  transition:border-color .3s;
+  appearance:none;
+}
+.field select{cursor:pointer;}
+.field select option{color:var(--ink);}
+.field textarea{resize:none;min-height:70px;}
+.field label{
+  position:absolute;
+  left:2px;top:14px;
+  font-size:15px;
+  color:rgba(251,247,238,.45);
+  pointer-events:none;
+  transition:all .3s var(--ease-out);
+}
+.field input:focus, .field textarea:focus, .field select:focus{border-color:var(--terracotta-soft);}
+.field input:focus ~ label,
+.field input:not(:placeholder-shown) ~ label,
+.field textarea:focus ~ label,
+.field textarea:not(:placeholder-shown) ~ label,
+.field.has-value label{
+  top:-10px;
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--terracotta-soft);
+}
+.field .field-line{
+  position:absolute;bottom:0;left:0;
+  width:0;height:1px;
+  background:var(--terracotta-soft);
+  transition:width .4s var(--ease-out);
+}
+.field input:focus ~ .field-line, .field textarea:focus ~ .field-line, .field select:focus ~ .field-line{width:100%;}
+.form-submit{margin-top:34px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+.form-note{font-size:13px;color:rgba(251,247,238,.4);max-width:280px;}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr;}.field.full{grid-column:span 1;}}
+
+/* ============================================================
+   FOOTER
+=============================================================== */
+footer{
+  background:var(--ink);
+  color:var(--sand);
+  padding:70px 0 30px;
+  border-top:1px solid rgba(251,247,238,.1);
+}
+.footer-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  flex-wrap:wrap;gap:40px;
+  padding-bottom:50px;
+  border-bottom:1px solid rgba(251,247,238,.1);
+}
+.footer-logo{font-family:'Fraunces',serif;font-size:26px;}
+.footer-logo em{font-style:italic;color:var(--terracotta-soft);}
+.footer-cols{display:flex;gap:70px;flex-wrap:wrap;}
+.footer-col h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(251,247,238,.45);margin-bottom:16px;}
+.footer-col a{display:block;font-size:14.5px;margin-bottom:10px;color:rgba(251,247,238,.85);}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:26px;font-size:12.5px;color:rgba(251,247,238,.4);
+  flex-wrap:wrap;gap:16px;
+}
+#to-top{
+  width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(251,247,238,.25);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .3s, transform .3s;
+}
+#to-top:hover{border-color:var(--terracotta-soft);transform:translateY(-4px);}
+#to-top svg{width:16px;height:16px;stroke:var(--sand);}
+
+/* generic reveal-up used for scroll-triggered fade blocks */
+.reveal-up{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease-out), transform .9s var(--ease-out);}
+.reveal-up.in{opacity:1;transform:translateY(0);}
+
+@media (max-width:640px){
+  .section-pad{padding:70px 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ CURSOR ============ -->
+<div id="cursor-ring"><span></span></div>
+<div id="cursor-dot"></div>
+
+<!-- ============ PRELOADER ============ -->
+<div id="preloader">
+  <svg viewBox="0 0 300 60"><path d="M10,40 C60,10 120,55 150,30 C180,5 240,50 290,20"/></svg>
+  <div class="pl-mark">Clean<em style="font-style:italic;color:var(--terracotta)">Florida</em></div>
+  <div class="pl-count"><span id="pl-num">0</span><span>%</span></div>
+  <div class="pl-wipe"></div>
+</div>
+
+<!-- ============ PROGRESS RAIL ============ -->
+<div id="progress-rail">
+  <div class="dot" data-section="hero" data-label="Home"></div>
+  <div class="dot" data-section="services" data-label="Services"></div>
+  <div class="dot" data-section="why" data-label="Why Us"></div>
+  <div class="dot" data-section="process" data-label="Process"></div>
+  <div class="dot" data-section="testimonials" data-label="Reviews"></div>
+  <div class="dot" data-section="pricing" data-label="Pricing"></div>
+  <div class="dot" data-section="closing" data-label="Book"></div>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<header id="site-nav">
+  <a href="#hero" class="nav-logo">Clean<em>Florida</em></a>
+  <div class="nav-right">
+    <a href="#closing" class="nav-cta btn-ghost btn ripple-wrap magnetic">Book a Visit</a>
+    <button id="menu-btn" aria-label="Menu">
+      <span class="bar"></span><span class="bar"></span>
+    </button>
+  </div>
+</header>
+
+<div id="overlay-menu">
+  <nav>
+    <a href="#hero"><small>01</small>Home</a>
+    <a href="#services"><small>02</small>Services</a>
+    <a href="#why"><small>03</small>Why Us</a>
+    <a href="#pricing"><small>04</small>Pricing</a>
+    <a href="#closing"><small>05</small>Book</a>
+  </nav>
+  <div class="overlay-foot">
+    <span>Naples · Sarasota · Miami · Tampa</span>
+    <span>hello@cleanflorida.co</span>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Residence Care — Florida</div>
+      <h1 class="hero-title kinetic">
+        <span class="word"><span>The</span></span> <span class="word"><span>quiet</span></span><br>
+        <span class="word"><span>standard</span></span> <span class="word"><span>for</span></span><br>
+        <span class="word"><span>Florida's</span></span> <span class="word"><em>finest</em></span> <span class="word"><span>homes.</span></span>
+      </h1>
+      <p class="hero-sub">A private care service for coastal residences, waterfront estates, and vacation rentals — calibrated to the light, salt air, and rhythm of Florida living.</p>
+      <div class="hero-actions">
+        <a href="#closing" class="btn btn-primary ripple-wrap magnetic">Book a Visit</a>
+        <a href="#services" class="underline-link" style="font-size:14px;letter-spacing:.03em;">View Services</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>12&nbsp;yrs</b><span>Serving Florida homes</span></div>
+        <div><b>4.9★</b><span>Average client rating</span></div>
+        <div><b>2,300+</b><span>Residences cared for</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-main" data-cursor="view" data-label="View">
+        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=80" alt="Bright Florida residence interior">
+      </div>
+      <div class="hero-img-float" data-cursor="view" data-label="View">
+        <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80" alt="Coastal Florida home exterior">
+      </div>
+      <div class="hero-orbit">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="none" stroke="rgba(34,30,25,0.2)" stroke-width="1" stroke-dasharray="2 6"/></svg>
+        <div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="#FBF7EE" stroke-width="1.6"><path d="M12 2v20M2 12h20"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="line"></div></div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span><span>Coastal Residences</span><span>Vacation Rentals</span><span>Waterfront Estates</span><span>Post‑Construction</span><span>Move‑In / Move‑Out</span><span>Weekly Care</span></span>
+    <span><span>Coastal Residences</span><span>Vacation Rentals</span><span>Waterfront Estates</span><span>Post‑Construction</span><span>Move‑In / Move‑Out</span><span>Weekly Care</span></span>
+  </div>
+</div>
+
+<!-- ============ SERVICES ============ -->
+<section id="services" class="section-pad">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title kinetic-scroll">An index of <em>care</em></h2>
+      <p class="section-note">Six ways we hold a Florida home — from quiet weekly upkeep to the reset after a renovation. Hover to preview.</p>
+    </div>
+    <div class="services-layout">
+      <div class="services-list">
+        <div class="service-row" data-img="0" data-cursor="view" data-label="Preview">
+          <span class="idx">01</span>
+          <div>
+            <h3>Residence Care</h3>
+            <p class="desc">Weekly or biweekly upkeep, tailored to your home's materials and light.</p>
+          </div>
+          <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        </div>
+        <div class="service-row" data-img="1" data-cursor="view" data-label="Preview">
+          <span class="idx">02</span>
+          <div>
+            <h3>Vacation Rental Turnover</h3>
+            <p class="desc">Guest-ready resets between bookings, hotel-grade and on schedule.</p>
+          </div>
+          <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        </div>
+        <div class="service-row" data-img="2" data-cursor="view" data-label="Preview">
+          <span class="idx">03</span>
+          <div>
+            <h3>Deep Clean &amp; Reset</h3>
+            <p class="desc">A seasonal, ground-up refresh for every surface and corner.</p>
+          </div>
+          <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        </div>
+        <div class="service-row" data-img="3" data-cursor="view" data-label="Preview">
+          <span class="idx">04</span>
+          <div>
+            <h3>Move‑In / Move‑Out</h3>
+            <p class="desc">A spotless handoff, timed around your closing or lease.</p>
+          </div>
+          <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        </div>
+        <div class="service-row" data-img="4" data-cursor="view" data-label="Preview">
+          <span class="idx">05</span>
+          <div>
+            <h3>Post‑Construction Clarity</h3>
+            <p class="desc">Dust, film, and debris cleared after renovation crews leave.</p>
+          </div>
+          <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        </div>
+        <div class="service-row" data-img="5" data-cursor="view" data-label="Preview">
+          <span class="idx">06</span>
+          <div>
+            <h3>Estate &amp; Waterfront Care</h3>
+            <p class="desc">Discreet, ongoing care for larger properties and second homes.</p>
+          </div>
+          <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        </div>
+      </div>
+      <div class="services-preview">
+        <img class="active" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1600210492486-715a3e18ebe1?auto=format&fit=crop&w=1000&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1571508601891-ca5e7a713859?auto=format&fit=crop&w=1000&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80" alt="">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY US ============ -->
+<section id="why" class="section-pad">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title kinetic-scroll">Built for <em>Florida</em> homes</h2>
+      <p class="section-note">Salt air, humidity, sand, and sun ask more of a home. Here's how we answer.</p>
+    </div>
+
+    <div class="why-block">
+      <div class="why-media"><div class="reveal-mask"><img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1000&q=80" alt="Coastal light" data-cursor="view" data-label="View"></div></div>
+      <div class="why-copy reveal-up">
+        <div class="why-num"><svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="#C1613A" stroke-width="1.3"><path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg> 01 — Native to this coast</div>
+        <h3 class="why-title">Teams trained on <em>salt air</em>, sand, and Florida light</h3>
+        <p class="why-text">Our staff are trained specifically for coastal conditions — the film salt air leaves on glass, the way sand settles into stone, the humidity that asks more of every surface.</p>
+      </div>
+    </div>
+
+    <div class="why-block">
+      <div class="why-media"><div class="reveal-mask"><img src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?auto=format&fit=crop&w=1000&q=80" alt="Reef-safe products" data-cursor="view" data-label="View"></div></div>
+      <div class="why-copy reveal-up">
+        <div class="why-num"><svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="#C1613A" stroke-width="1.3"><path d="M12 2C8 6 5 10 5 14a7 7 0 0014 0c0-4-3-8-7-12z"/></svg> 02 — Reef‑safe, always</div>
+        <h3 class="why-title">A product philosophy that respects <em>the water</em></h3>
+        <p class="why-text">Every product we use is non-toxic and reef-safe by default — because what runs off a waterfront property in Florida eventually reaches the Gulf.</p>
+      </div>
+    </div>
+
+    <div class="why-block">
+      <div class="why-media"><div class="reveal-mask"><img src="https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&fit=crop&w=1000&q=80" alt="Flexible scheduling" data-cursor="view" data-label="View"></div></div>
+      <div class="why-copy reveal-up">
+        <div class="why-num"><svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="#C1613A" stroke-width="1.3"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> 03 — Effortless scheduling</div>
+        <h3 class="why-title">Booked, adjusted, and confirmed in <em>a minute</em></h3>
+        <p class="why-text">Manage every visit from a simple client portal — reschedule, add a deep clean, or pause service around your travel calendar, no calls required.</p>
+      </div>
+    </div>
+
+    <div class="why-block">
+      <div class="why-media"><div class="reveal-mask"><img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80" alt="Discretion and trust" data-cursor="view" data-label="View"></div></div>
+      <div class="why-copy reveal-up">
+        <div class="why-num"><svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="#C1613A" stroke-width="1.3"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg> 04 — Discretion, guaranteed</div>
+        <h3 class="why-title">Background-checked teams you can hand <em>a key</em> to</h3>
+        <p class="why-text">Every team member is insured, background-checked, and briefed on discretion — trusted with keys, codes, and homes left empty for months at a time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS — PINNED ============ -->
+<section id="process">
+  <div class="process-pin">
+    <div class="process-stage">
+      <div class="process-head wrap">
+        <div class="eyebrow">How it works</div>
+        <h2 class="section-title" style="margin-top:14px;">The <em>process</em></h2>
+      </div>
+      <div class="process-track" id="process-track">
+        <div class="process-step">
+          <span class="pnum">01</span>
+          <h3>Walkthrough</h3>
+          <p>An in-home or virtual assessment of your property — layout, materials, finishes, and the areas that matter most to you.</p>
+        </div>
+        <div class="process-step">
+          <span class="pnum">02</span>
+          <h3>Calibration</h3>
+          <p>We build a care plan matched to your home's exposure, traffic, and rhythm — weekly, biweekly, or around your rental calendar.</p>
+        </div>
+        <div class="process-step">
+          <span class="pnum">03</span>
+          <h3>The Visit</h3>
+          <p>A trained, insured team arrives on schedule and works from a checklist calibrated to your home — quiet, thorough, discreet.</p>
+        </div>
+        <div class="process-step">
+          <span class="pnum">04</span>
+          <h3>The Return</h3>
+          <p>A quality check after every visit, with the plan adjusted over time as seasons, guests, and use of the home change.</p>
+        </div>
+      </div>
+      <div class="process-progress"><div class="process-progress-bar" id="process-bar"></div></div>
+      <div class="process-tags" id="process-tag">Step 01 / 04</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="testimonials" class="section-pad">
+  <div class="wrap">
+    <div class="t-wrap">
+      <div class="eyebrow" style="justify-content:center;">Client Notes</div>
+      <div class="t-quote-mark">"</div>
+      <div class="t-slides">
+        <div class="t-slide active">
+          <p>They understand the difference between cleaning a house and caring for one. Our place in Naples has never felt this consistently kept.</p>
+          <div class="t-stars">
+            <svg style="--i:0" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:1" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:3" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:4" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+          </div>
+          <div class="t-name">Whitfield Residence</div>
+          <div class="t-loc">Naples, FL</div>
+        </div>
+        <div class="t-slide">
+          <p>Turnover between guests used to be our biggest headache. CleanFlorida made it invisible — every review since mentions how the place feels.</p>
+          <div class="t-stars">
+            <svg style="--i:0" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:1" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:3" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:4" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+          </div>
+          <div class="t-name">Anna Maria Rental Co.</div>
+          <div class="t-loc">Anna Maria Island, FL</div>
+        </div>
+        <div class="t-slide">
+          <p>We hand them keys and forget about it — which is exactly the point. Discreet, careful, and the estate always shows beautifully.</p>
+          <div class="t-stars">
+            <svg style="--i:0" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:1" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:3" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+            <svg style="--i:4" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+          </div>
+          <div class="t-name">Private Estate</div>
+          <div class="t-loc">Boca Grande, FL</div>
+        </div>
+      </div>
+      <div class="t-nav">
+        <div class="t-dot active"></div><div class="t-dot"></div><div class="t-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" class="section-pad">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title kinetic-scroll">Plans for every <em>property</em></h2>
+      <p class="section-note">Transparent monthly plans, billed per visit. Estate and rental properties are quoted individually.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal-up">
+        <div class="price-name">Essential</div>
+        <div class="price-desc">For condos and single-story homes under 2,000 sq ft.</div>
+        <div class="price-amount">$189<span>/ visit</span></div>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Biweekly visits</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Two-person team</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Reef-safe products</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Online scheduling</li>
+        </ul>
+        <a href="#closing" class="price-btn underline-link magnetic">Choose Essential</a>
+      </div>
+      <div class="price-card featured reveal-up">
+        <div class="price-tag">Most Booked</div>
+        <div class="price-name">Signature</div>
+        <div class="price-desc">For family homes and waterfront residences up to 4,500 sq ft.</div>
+        <div class="price-amount">$319<span>/ visit</span></div>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Weekly visits</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Three-person team</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Interior windows &amp; glass</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Quarterly deep clean</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Priority scheduling</li>
+        </ul>
+        <a href="#closing" class="price-btn magnetic">Choose Signature</a>
+      </div>
+      <div class="price-card reveal-up">
+        <div class="price-name">Estate</div>
+        <div class="price-desc">For large estates, waterfront properties, and vacation rentals.</div>
+        <div class="price-amount">Custom<span>/ quoted</span></div>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Flexible, on-demand visits</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Dedicated care team</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Keyholder &amp; property checks</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Rental turnover management</li>
+        </ul>
+        <a href="#closing" class="price-btn underline-link magnetic">Request a Quote</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING CTA + FORM ============ -->
+<section id="closing" class="section-pad">
+  <div class="wrap">
+    <div class="closing-head">
+      <div class="eyebrow" style="justify-content:center;">Book a Visit</div>
+      <h2 class="closing-title" style="margin-top:18px;">Let's give your home <em>the standard</em> it deserves.</h2>
+      <p class="closing-sub">Tell us a little about your property — we'll follow up within one business day with a tailored plan.</p>
+    </div>
+
+    <form class="form-card" id="booking-form">
+      <div class="form-grid">
+        <div class="field">
+          <input type="text" placeholder=" " required>
+          <label>Full name</label>
+          <div class="field-line"></div>
+        </div>
+        <div class="field">
+          <input type="email" placeholder=" " required>
+          <label>Email address</label>
+          <div class="field-line"></div>
+        </div>
+        <div class="field">
+          <input type="tel" placeholder=" ">
+          <label>Phone</label>
+          <div class="field-line"></div>
+        </div>
+        <div class="field">
+          <select required class="js-select">
+            <option value="" disabled selected hidden></option>
+            <option>Naples</option>
+            <option>Sarasota</option>
+            <option>Miami</option>
+            <option>Tampa</option>
+            <option>Anna Maria Island</option>
+            <option>Boca Grande</option>
+            <option>Other</option>
+          </select>
+          <label>Property location</label>
+          <div class="field-line"></div>
+        </div>
+        <div class="field full">
+          <textarea placeholder=" " rows="2"></textarea>
+          <label>Tell us about your property</label>
+          <div class="field-line"></div>
+        </div>
+      </div>
+      <div class="form-submit">
+        <p class="form-note">By submitting, you agree to be contacted about your care plan. No spam, ever.</p>
+        <button type="submit" class="btn btn-primary ripple-wrap magnetic">Request a Care Plan</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">Clean<em>Florida</em></div>
+        <p style="margin-top:14px;max-width:280px;font-size:14px;color:rgba(251,247,238,.55);">Residence care for Florida's coastal homes, estates, and vacation rentals.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="#services" class="underline-link">Services</a>
+          <a href="#why" class="underline-link">Why Us</a>
+          <a href="#pricing" class="underline-link">Pricing</a>
+          <a href="#closing" class="underline-link">Book</a>
+        </div>
+        <div class="footer-col">
+          <h4>Service Areas</h4>
+          <a href="#" class="underline-link">Naples</a>
+          <a href="#" class="underline-link">Sarasota</a>
+          <a href="#" class="underline-link">Miami</a>
+          <a href="#" class="underline-link">Tampa</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <a href="mailto:hello@cleanflorida.co" class="underline-link">hello@cleanflorida.co</a>
+          <a href="tel:+19415550134" class="underline-link">(941) 555‑0134</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 CleanFlorida. All rights reserved.</span>
+      <button id="to-top" aria-label="Scroll to top"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ============================================================
+   PRELOADER
+=============================================================== */
+const plNum = document.getElementById('pl-num');
+const preloader = document.getElementById('preloader');
+document.body.style.overflow = 'hidden';
+
+const plTl = gsap.timeline();
+plTl.to('#preloader .pl-mark', {opacity:1, duration:.6, ease:'power2.out'})
+    .to('#preloader path', {strokeDashoffset:0, duration:1.6, ease:'power2.inOut'}, '-=.3');
+
+let plCount = {v:0};
+gsap.to(plCount, {
+  v:100, duration:2.1, ease:'power1.inOut',
+  onUpdate:()=>{ plNum.textContent = Math.round(plCount.v); },
+  onComplete: ()=>{
+    const outTl = gsap.timeline({ onComplete:()=>{ preloader.style.display='none'; document.body.style.overflow=''; initHero(); } });
+    outTl.to('#preloader .pl-mark, #preloader svg, #preloader .pl-count', {opacity:0, duration:.4, ease:'power2.out'})
+         .to('.pl-wipe', {y:'0%', duration:.7, ease:'power3.inOut'}, '-=.1')
+         .to('#preloader', {y:'-100%', duration:.9, ease:'power4.inOut'}, '-=.15');
+  }
+});
+
+/* ============================================================
+   LENIS SMOOTH SCROLL
+=============================================================== */
+const lenis = new Lenis({ lerp:0.1, wheelMultiplier:1 });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
+gsap.ticker.lagSmoothing(0);
+
+/* ============================================================
+   CUSTOM CURSOR
+=============================================================== */
+const ring = document.getElementById('cursor-ring');
+const dot = document.getElementById('cursor-dot');
+let mx=innerWidth/2,my=innerHeight/2, rx=mx, ry=my;
+window.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+});
+(function loop(){
+  rx += (mx-rx)*0.16; ry += (my-ry)*0.16;
+  ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('[data-cursor="view"]').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>{ ring.classList.add('view'); ring.querySelector('span').textContent = el.dataset.label || 'View'; });
+  el.addEventListener('mouseleave', ()=>{ ring.classList.remove('view'); });
+});
+document.querySelectorAll('.t-nav, .t-dot').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>{ ring.classList.add('drag'); ring.querySelector('span').textContent='Drag'; });
+  el.addEventListener('mouseleave', ()=>{ ring.classList.remove('drag'); });
+});
+document.querySelectorAll('a, button, .service-row').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>{ if(!ring.classList.contains('view')) ring.classList.add('link'); });
+  el.addEventListener('mouseleave', ()=>{ ring.classList.remove('link'); });
+});
+document.querySelectorAll('input, textarea, select').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>{ ring.classList.add('hidden'); dot.classList.add('hidden'); });
+  el.addEventListener('mouseleave', ()=>{ ring.classList.remove('hidden'); dot.classList.remove('hidden'); });
+});
+
+/* ---- Touch support: cursor appears at the touch point and follows the finger ---- */
+const isCoarsePointer = window.matchMedia('(pointer:coarse)').matches;
+function setCursorState(target){
+  ring.classList.remove('view','drag','link');
+  ring.querySelector('span').textContent = '';
+  if(!target) return;
+  const viewEl = target.closest('[data-cursor="view"]');
+  const dragEl = target.closest('.t-nav, .t-dot');
+  const linkEl = target.closest('a, button, .service-row');
+  if(viewEl){ ring.classList.add('view'); ring.querySelector('span').textContent = viewEl.dataset.label || 'View'; }
+  else if(dragEl){ ring.classList.add('drag'); ring.querySelector('span').textContent = 'Drag'; }
+  else if(linkEl){ ring.classList.add('link'); }
+}
+function placeCursor(x,y){
+  mx=x; my=y; rx=x; ry=y; // snap instantly on touch, no lag
+  dot.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+  ring.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+}
+let touchHideTimer;
+if(isCoarsePointer || 'ontouchstart' in window){
+  document.addEventListener('touchstart', e=>{
+    const t = e.touches[0]; if(!t) return;
+    clearTimeout(touchHideTimer);
+    placeCursor(t.clientX, t.clientY);
+    ring.classList.add('touch-active'); dot.classList.add('touch-active');
+    setCursorState(document.elementFromPoint(t.clientX, t.clientY));
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    const t = e.touches[0]; if(!t) return;
+    placeCursor(t.clientX, t.clientY);
+    setCursorState(document.elementFromPoint(t.clientX, t.clientY));
+  }, {passive:true});
+  const releaseTouch = ()=>{
+    touchHideTimer = setTimeout(()=>{
+      ring.classList.remove('touch-active','view','drag','link');
+      dot.classList.remove('touch-active');
+    }, 240);
+  };
+  document.addEventListener('touchend', releaseTouch, {passive:true});
+  document.addEventListener('touchcancel', releaseTouch, {passive:true});
+}
+
+/* ============================================================
+   NAV — scrolled state + overlay menu
+=============================================================== */
+const navEl = document.getElementById('site-nav');
+ScrollTrigger.create({
+  start: 60, end: 99999,
+  onUpdate: self => { navEl.classList.toggle('scrolled', self.scroll() > 60); }
+});
+const menuBtn = document.getElementById('menu-btn');
+menuBtn.addEventListener('click', ()=>{ document.body.classList.toggle('menu-open'); });
+document.querySelectorAll('#overlay-menu a, .nav-cta').forEach(a=>{
+  a.addEventListener('click', ()=> document.body.classList.remove('menu-open'));
+});
+
+/* ============================================================
+   MAGNETIC BUTTONS
+=============================================================== */
+document.querySelectorAll('.magnetic').forEach(btn=>{
+  btn.addEventListener('mousemove', e=>{
+    const r = btn.getBoundingClientRect();
+    const relX = e.clientX - r.left - r.width/2;
+    const relY = e.clientY - r.top - r.height/2;
+    gsap.to(btn, {x:relX*0.35, y:relY*0.5, duration:.5, ease:'power3.out'});
+  });
+  btn.addEventListener('mouseleave', ()=>{
+    gsap.to(btn, {x:0, y:0, duration:.6, ease:'elastic.out(1,0.4)'});
+  });
+  /* touch: gentle press-down instead of the magnetic pull */
+  btn.addEventListener('touchstart', ()=>{
+    gsap.to(btn, {scale:.94, duration:.2, ease:'power2.out'});
+  }, {passive:true});
+  btn.addEventListener('touchend', ()=>{
+    gsap.to(btn, {scale:1, x:0, y:0, duration:.5, ease:'elastic.out(1,0.5)'});
+  }, {passive:true});
+});
+
+/* ============================================================
+   RIPPLE
+=============================================================== */
+document.querySelectorAll('.ripple-wrap').forEach(btn=>{
+  btn.addEventListener('click', function(e){
+    const r = this.getBoundingClientRect();
+    const span = document.createElement('span');
+    const size = Math.max(r.width, r.height);
+    span.className = 'ripple';
+    span.style.width = span.style.height = size+'px';
+    span.style.left = (e.clientX - r.left - size/2)+'px';
+    span.style.top = (e.clientY - r.top - size/2)+'px';
+    this.appendChild(span);
+    setTimeout(()=>span.remove(), 700);
+  });
+});
+
+/* ============================================================
+   HERO KINETIC TYPE + PARALLAX
+=============================================================== */
+function initHero(){
+  gsap.to('.hero-title .word span', {
+    y:'0%', duration:1.1, ease:'power4.out', stagger:0.045, delay:.1
+  });
+  gsap.from('.hero-copy .eyebrow, .hero-sub, .hero-actions, .hero-stats', {
+    opacity:0, y:24, duration:1, ease:'power3.out', stagger:.12, delay:.5
+  });
+  gsap.from('.hero-visual', {opacity:0, x:40, duration:1.2, ease:'power3.out', delay:.4});
+}
+
+gsap.to('.hero-img-main img', {
+  yPercent:-8, ease:'none',
+  scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:true }
+});
+gsap.to('.hero-img-float', {
+  yPercent:14, ease:'none',
+  scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:true }
+});
+
+/* ============================================================
+   SCROLL-TRIGGERED KINETIC HEADLINES
+=============================================================== */
+document.querySelectorAll('.kinetic-scroll').forEach(title=>{
+  const text = title.innerHTML;
+  const parts = text.split(/(<em>.*?<\/em>)/g);
+  let html = '';
+  parts.forEach(part=>{
+    if(part.startsWith('<em>')){
+      const inner = part.replace(/<\/?em>/g,'');
+      html += `<em><span class="split-word"><span>${inner}</span></span></em>`;
+    } else {
+      part.split(' ').filter(Boolean).forEach(w=>{
+        html += `<span class="split-word"><span>${w}</span></span> `;
+      });
+    }
+  });
+  title.innerHTML = html;
+  gsap.to(title.querySelectorAll('.split-word span'), {
+    y:'0%', opacity:1, duration:.9, ease:'power4.out', stagger:.035,
+    scrollTrigger:{ trigger:title, start:'top 85%' }
+  });
+});
+
+/* ============================================================
+   GENERIC REVEAL-UP
+=============================================================== */
+document.querySelectorAll('.reveal-up').forEach(el=>{
+  ScrollTrigger.create({
+    trigger:el, start:'top 85%',
+    onEnter:()=>el.classList.add('in')
+  });
+});
+
+/* ============================================================
+   IMAGE MASK REVEAL (Why Us)
+=============================================================== */
+document.querySelectorAll('.reveal-mask').forEach(mask=>{
+  ScrollTrigger.create({
+    trigger:mask, start:'top 80%',
+    onEnter:()=>{ mask.classList.add('revealed'); mask.closest('.why-media').classList.add('revealed'); }
+  });
+});
+
+/* ============================================================
+   SERVICES HOVER-SWAP GALLERY
+=============================================================== */
+const previewImgs = document.querySelectorAll('.services-preview img');
+const serviceRows = document.querySelectorAll('.service-row');
+serviceRows.forEach(row=>{
+  row.addEventListener('mouseenter', ()=>{
+    const idx = row.dataset.img;
+    previewImgs.forEach(img=>img.classList.remove('active'));
+    previewImgs[idx].classList.add('active');
+  });
+  /* touch: tap swaps the preview image (where visible) and toggles the description open */
+  row.addEventListener('touchstart', ()=>{
+    const idx = row.dataset.img;
+    previewImgs.forEach(img=>img.classList.remove('active'));
+    previewImgs[idx].classList.add('active');
+    const wasOpen = row.classList.contains('open');
+    serviceRows.forEach(r=>r.classList.remove('open'));
+    if(!wasOpen) row.classList.add('open');
+  }, {passive:true});
+});
+
+/* ============================================================
+   PROCESS — PINNED SCROLL-JACK
+=============================================================== */
+const track = document.getElementById('process-track');
+const bar = document.getElementById('process-bar');
+const tag = document.getElementById('process-tag');
+const steps = 4;
+
+ScrollTrigger.config({ ignoreMobileResize:true });
+
+const processMM = gsap.matchMedia();
+
+/* Desktop / tablet: full pinned scroll-jack */
+processMM.add('(min-width:901px)', ()=>{
+  const st = ScrollTrigger.create({
+    trigger:'.process-pin',
+    start:'top top',
+    end:'bottom bottom',
+    pin:'.process-stage',
+    scrub:0.8,
+    onUpdate:self=>{
+      const p = self.progress;
+      gsap.set(track, {xPercent: -p*75});
+      bar.style.width = (p*100)+'%';
+      const stepNow = Math.min(steps, Math.floor(p*steps)+1);
+      tag.textContent = `Step 0${stepNow} / 0${steps}`;
+    }
+  });
+  return ()=> st.kill();
+});
+
+/* Phone: lighter, non-pinned — each step just fades/slides up as it's reached */
+processMM.add('(max-width:900px)', ()=>{
+  const triggers = gsap.utils.toArray('.process-step').map((step, i)=>{
+    gsap.set(step, {opacity:0, y:34});
+    return ScrollTrigger.create({
+      trigger:step, start:'top 82%',
+      onEnter:()=> gsap.to(step, {opacity:1, y:0, duration:.7, ease:'power3.out'})
+    });
+  });
+  return ()=> triggers.forEach(t=>t.kill());
+});
+
+/* ============================================================
+   TESTIMONIALS SLIDER
+=============================================================== */
+const tSlides = document.querySelectorAll('.t-slide');
+const tDots = document.querySelectorAll('.t-dot');
+let tIndex = 0;
+function showSlide(i){
+  tSlides.forEach(s=>s.classList.remove('active'));
+  tDots.forEach(d=>d.classList.remove('active'));
+  tSlides[i].classList.add('active');
+  tDots[i].classList.add('active');
+  tIndex = i;
+}
+tDots.forEach((d,i)=> d.addEventListener('click', ()=>showSlide(i)));
+setInterval(()=>{ showSlide((tIndex+1)%tSlides.length); }, 6000);
+
+/* ============================================================
+   PRICING CARD GLOW
+=============================================================== */
+document.querySelectorAll('.price-card').forEach(card=>{
+  card.addEventListener('mousemove', e=>{
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    card.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+
+/* ============================================================
+   FORM — floating labels for select (needs value check)
+=============================================================== */
+document.querySelectorAll('.js-select').forEach(sel=>{
+  sel.addEventListener('change', ()=>{
+    sel.closest('.field').classList.toggle('has-value', !!sel.value);
+  });
+});
+
+/* ============================================================
+   PROGRESS RAIL — active dot + click nav
+=============================================================== */
+const railDots = document.querySelectorAll('#progress-rail .dot');
+const sectionIds = ['hero','services','why','process','testimonials','pricing','closing'];
+sectionIds.forEach((id, i)=>{
+  const el = document.getElementById(id);
+  if(!el) return;
+  ScrollTrigger.create({
+    trigger:el, start:'top 50%', end:'bottom 50%',
+    onEnter:()=>setActiveDot(i), onEnterBack:()=>setActiveDot(i)
+  });
+});
+function setActiveDot(i){
+  railDots.forEach(d=>d.classList.remove('active'));
+  if(railDots[i]) railDots[i].classList.add('active');
+}
+railDots.forEach(dot=>{
+  dot.addEventListener('click', ()=>{
+    const target = document.getElementById(dot.dataset.section);
+    if(target) lenis.scrollTo(target);
+  });
+});
+
+/* ============================================================
+   SCROLL TO TOP
+=============================================================== */
+document.getElementById('to-top').addEventListener('click', ()=>{
+  lenis.scrollTo(0, {duration:1.6});
+});
+
+/* ============================================================
+   FORM SUBMIT (demo)
+=============================================================== */
+document.getElementById('booking-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  const btn = this.querySelector('button[type="submit"]');
+  const original = btn.textContent;
+  btn.textContent = 'Request Sent ✓';
+  setTimeout(()=>{ btn.textContent = original; this.reset(); document.querySelectorAll('.has-value').forEach(f=>f.classList.remove('has-value')); }, 2600);
+});
+
+/* smooth-scroll for in-page anchors respecting Lenis */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', function(e){
+    const id = this.getAttribute('href');
+    if(id.length>1 && document.querySelector(id)){
+      e.preventDefault();
+      lenis.scrollTo(document.querySelector(id), {offset:-20});
+    }
+  });
+});
+</script>
+</body>
+</html>
